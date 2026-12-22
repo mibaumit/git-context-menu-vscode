@@ -156,9 +156,15 @@ class Repository {
         return r.code === 0 ? r.text().trim() : null;
     }
 
+    /** Upstream of the current branch, e.g. "refs/remotes/origin/main", or null. */
+    async upstream() {
+        const r = await this.run(['rev-parse', '--symbolic-full-name', '@{u}']);
+        return r.code === 0 ? r.text().trim() : null;
+    }
+
     /** @returns {Promise<GitRef[]>} */
     async refs() {
-        const current = await this.currentBranch();
+        const [current, upstream] = await Promise.all([this.currentBranch(), this.upstream()]);
         const r = check(await this.run(['for-each-ref', '--sort=-committerdate',
             '--format=%(refname)%1f%(refname:short)%1f%(objectname:short)%1f%(committerdate:format:%Y-%m-%d %H:%M)%1f%(*committerdate:format:%Y-%m-%d %H:%M)%1f%(contents:subject)',
             'refs/heads', 'refs/remotes', 'refs/tags']));
@@ -174,6 +180,7 @@ class Repository {
             list.push({
                 fullName: full, shortName, kind, hash: f[2], date: f[3] || f[4], subject: f[5],
                 isCurrent: kind === 'Local Branches' && shortName === current,
+                isUpstream: full === upstream,
             });
         }
         const order = { 'Local Branches': 0, 'Remote Branches': 1, 'Tags': 2 };
@@ -209,7 +216,8 @@ class Repository {
             if (u.code === 0) {
                 const known = new Set(changes.map(c => c.path));
                 for (const p of u.text().split('\0')) {
-                    if (p && !known.has(p)) changes.push({ kind: 'Untracked', path: p, oldPath: p });
+                    // "dir/" = untracked nested repository (e.g. a worktree): nothing to diff, skip it
+                    if (p && !p.endsWith('/') && !known.has(p)) changes.push({ kind: 'Untracked', path: p, oldPath: p });
                 }
             }
         }

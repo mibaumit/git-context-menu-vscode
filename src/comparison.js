@@ -115,7 +115,7 @@ class ComparisonProvider {
                 { location: { viewId: 'gitcm.comparison' } },
                 () => this.state.load());
             this.roots = changes.length ? buildTree(changes) : [{ type: 'info', text: 'No differences' }];
-            if (this.view) this.view.message = summary(changes);
+            if (this.view) this.view.message = changes.length ? summary(changes) : (this.state.emptyHint || summary(changes));
         } catch (e) {
             this.roots = [{ type: 'info', text: e.message }];
             if (this.view) this.view.message = 'Error';

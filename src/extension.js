@@ -92,25 +92,45 @@ function activate(context) {
             right: workingTree(),
             scope: t.describe(first),
             load: () => repo.changesAgainstWorkingTree(rev, first.rel),
+            emptyHint: await emptyHint(repo, rev, label),
         });
+    }
+
+    /** Explains an empty comparison: comparing with the checked-out commit only shows uncommitted changes. */
+    async function emptyHint(repo, rev, label) {
+        const [target, head] = await Promise.all([repo.resolveCommit(rev), repo.resolveCommit('HEAD')]);
+        if (!target || target !== head) return `No differences between ${label} and Local.`;
+        const upstream = await repo.upstream();
+        const up = upstream && upstream.replace(/^refs\/remotes\//, '');
+        return `No uncommitted changes: ${label} is the commit you have checked out.`
+            + (up ? ` Compare with ${up} to also see commits that are not pushed yet.` : '');
     }
 
     async function pickRef(t) {
         const refs = await t.repo.refs();
         const icons = { 'Local Branches': '$(git-branch)', 'Remote Branches': '$(cloud)', 'Tags': '$(tag)' };
+        const item = (r, note) => ({
+            label: `${icons[r.kind]} ${r.shortName}`,
+            description: `${note ? note + '  ' : ''}${r.hash}  ${r.date}`,
+            detail: r.subject,
+            ref: r,
+        });
         const items = [];
+        const upstream = refs.find(r => r.isUpstream);
+        const current = refs.find(r => r.isCurrent);
+        if (upstream || current) {
+            items.push({ label: 'Suggested', kind: vscode.QuickPickItemKind.Separator });
+            if (upstream) items.push(item(upstream, '(upstream: unpushed commits + local changes)'));
+            if (current) items.push(item(current, '(current: uncommitted changes only)'));
+        }
         let group = null;
         for (const r of refs) {
+            if (r === upstream || r === current) continue;
             if (r.kind !== group) {
                 group = r.kind;
                 items.push({ label: group, kind: vscode.QuickPickItemKind.Separator });
             }
-            items.push({
-                label: `${icons[r.kind]} ${r.shortName}`,
-                description: `${r.isCurrent ? '(current)  ' : ''}${r.hash}  ${r.date}`,
-                detail: r.subject,
-                ref: r,
-            });
+            items.push(item(r));
         }
 
         return new Promise(resolve => {
@@ -120,8 +140,8 @@ function activate(context) {
             qp.matchOnDescription = true;
             qp.matchOnDetail = true;
             qp.items = items;
-            const firstOther = items.find(i => i.ref && !i.ref.isCurrent);
-            if (firstOther) qp.activeItems = [firstOther];
+            const preselect = items.find(i => i.ref && i.ref.isUpstream) || items.find(i => i.ref && !i.ref.isCurrent);
+            if (preselect) qp.activeItems = [preselect];
             let result;
             qp.onDidAccept(() => {
                 const sel = qp.selectedItems[0] || qp.activeItems[0];

@@ -74,6 +74,31 @@ const w = (root, rel, text) => { fs.mkdirSync(path.dirname(path.join(root, rel))
     await repo.add(['docs/new.md']);
     check((await repo.changesAgainstWorkingTree('HEAD', 'docs')).some(c => c.path === 'docs/new.md' && c.kind === 'Added'), 'add');
 
+    // --- upstream, unpushed commits, staged-only and unstaged changes, nested repositories
+    const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'gcm-remote-'));
+    sh(remote, 'init', '-q', '--bare');
+    sh(root, 'commit', '-q', '-m', 'third');
+    sh(root, 'remote', 'add', 'origin', remote);
+    sh(root, 'push', '-q', '-u', 'origin', 'feature');
+    check(await repo.upstream() === 'refs/remotes/origin/feature', 'upstream of current branch');
+    check((await repo.refs()).some(r => r.shortName === 'origin/feature' && r.isUpstream), 'refs: upstream flagged');
+    w(root, 'docs/unpushed.md', 'u\n');
+    sh(root, 'add', 'docs/unpushed.md'); sh(root, 'commit', '-q', '-m', 'not pushed yet');
+    w(root, 'docs/staged.md', 's\n'); sh(root, 'add', 'docs/staged.md');            // staged only
+    w(root, 'docs/dev/a.md', 'line1\nunstaged\n');                                  // unstaged only
+    sh(root, 'init', '-q', 'docs/nested-repo');                                    // untracked nested repository
+    const vsUpstream = (await repo.changesAgainstWorkingTree('refs/remotes/origin/feature', '')).map(c => c.kind[0] + ' ' + c.path);
+    console.log('   vs upstream: ' + vsUpstream.join(', '));
+    check(vsUpstream.includes('A docs/unpushed.md'), 'vs upstream: unpushed commit');
+    check(vsUpstream.includes('A docs/staged.md'), 'vs upstream: staged-only file');
+    check(vsUpstream.includes('M docs/dev/a.md'), 'vs upstream: unstaged change');
+    const vsCurrent = (await repo.changesAgainstWorkingTree('refs/heads/feature', '')).map(c => c.kind[0] + ' ' + c.path);
+    console.log('   vs current branch: ' + vsCurrent.join(', '));
+    check(!vsCurrent.includes('A docs/unpushed.md'), 'vs current branch: committed file not listed');
+    check(vsCurrent.includes('A docs/staged.md') && vsCurrent.includes('M docs/dev/a.md'), 'vs current branch: staged + unstaged listed');
+    check(!vsUpstream.some(c => c.includes('nested-repo')), 'untracked nested repository skipped');
+
+    try { fs.rmSync(remote, { recursive: true, force: true }); } catch { /* ignore */ }
     try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* read-only git objects */ }
     console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
     process.exit(fails ? 1 : 0);
