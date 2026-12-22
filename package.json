@@ -1,0 +1,455 @@
+{
+  "name": "git-context-menu",
+  "displayName": "Git Context Menu",
+  "description": "Git submenu on the right-click menu of files and folders: Compare with Branch or Tag, Compare with Revision, Show History, Show Diff, Rollback, Add, .git/info/exclude, Fetch, Pull, Push.",
+  "version": "1.1.1",
+  "publisher": "local",
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "compare",
+    "branch",
+    "tag",
+    "diff",
+    "history",
+    "context menu"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitcm.add",
+        "title": "Add",
+        "category": "Git Context Menu",
+        "icon": "$(add)"
+      },
+      {
+        "command": "gitcm.exclude",
+        "title": ".git/info/exclude",
+        "category": "Git Context Menu"
+      },
+      {
+        "command": "gitcm.showDiff",
+        "title": "Show Diff",
+        "category": "Git Context Menu",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "gitcm.compareWithRevision",
+        "title": "Compare with Revision...",
+        "category": "Git Context Menu",
+        "icon": "$(git-commit)"
+      },
+      {
+        "command": "gitcm.compareWithBranch",
+        "title": "Compare with Branch or Tag...",
+        "category": "Git Context Menu",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "gitcm.showHistory",
+        "title": "Show History",
+        "category": "Git Context Menu",
+        "icon": "$(history)"
+      },
+      {
+        "command": "gitcm.rollback",
+        "title": "Rollback...",
+        "category": "Git Context Menu",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "gitcm.fetch",
+        "title": "Fetch",
+        "category": "Git Context Menu",
+        "icon": "$(repo-fetch)"
+      },
+      {
+        "command": "gitcm.pull",
+        "title": "Pull",
+        "category": "Git Context Menu",
+        "icon": "$(repo-pull)"
+      },
+      {
+        "command": "gitcm.push",
+        "title": "Push",
+        "category": "Git Context Menu",
+        "icon": "$(repo-push)"
+      },
+      {
+        "command": "gitcm.root.showDiff",
+        "title": "Show Diff",
+        "category": "Git Context Menu (Project Root)",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "gitcm.root.compareWithRevision",
+        "title": "Compare with Revision...",
+        "category": "Git Context Menu (Project Root)",
+        "icon": "$(git-commit)"
+      },
+      {
+        "command": "gitcm.root.compareWithBranch",
+        "title": "Compare with Branch or Tag...",
+        "category": "Git Context Menu (Project Root)",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "gitcm.root.showHistory",
+        "title": "Show History",
+        "category": "Git Context Menu (Project Root)",
+        "icon": "$(history)"
+      },
+      {
+        "command": "gitcm.root.fetch",
+        "title": "Fetch",
+        "category": "Git Context Menu (Project Root)",
+        "icon": "$(repo-fetch)"
+      },
+      {
+        "command": "gitcm.root.pull",
+        "title": "Pull",
+        "category": "Git Context Menu (Project Root)",
+        "icon": "$(repo-pull)"
+      },
+      {
+        "command": "gitcm.root.push",
+        "title": "Push",
+        "category": "Git Context Menu (Project Root)",
+        "icon": "$(repo-push)"
+      },
+      {
+        "command": "gitcm.comparison.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gitcm.comparison.swap",
+        "title": "Swap Sides",
+        "icon": "$(arrow-swap)"
+      },
+      {
+        "command": "gitcm.comparison.clear",
+        "title": "Close Comparison",
+        "icon": "$(close)"
+      },
+      {
+        "command": "gitcm.history.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "gitcm.history.clear",
+        "title": "Close History",
+        "icon": "$(close)"
+      },
+      {
+        "command": "gitcm.change.openDiff",
+        "title": "Show Diff",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "gitcm.change.openFile",
+        "title": "Open File",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "gitcm.change.copyPath",
+        "title": "Copy Path"
+      },
+      {
+        "command": "gitcm.change.reveal",
+        "title": "Reveal in Explorer View"
+      },
+      {
+        "command": "gitcm.commit.compareWithLocal",
+        "title": "Compare with Local",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "gitcm.commit.copyHash",
+        "title": "Copy Commit Hash",
+        "icon": "$(copy)"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "gitcm.submenu",
+        "label": "Git"
+      },
+      {
+        "id": "gitcm.rootSubmenu",
+        "label": "Git: Project Root"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "submenu": "gitcm.submenu",
+          "group": "7_modification@99",
+          "when": "gitOpenRepositoryCount != 0"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "gitcm.submenu",
+          "group": "9_git@1",
+          "when": "resourceScheme == file && gitOpenRepositoryCount != 0"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "submenu": "gitcm.submenu",
+          "group": "9_git@1",
+          "when": "resourceScheme == file && gitOpenRepositoryCount != 0"
+        }
+      ],
+      "gitcm.submenu": [
+        {
+          "command": "gitcm.add",
+          "group": "1_index@1"
+        },
+        {
+          "command": "gitcm.exclude",
+          "group": "1_index@2"
+        },
+        {
+          "command": "gitcm.showDiff",
+          "group": "2_compare@1",
+          "when": "!listMultiSelection"
+        },
+        {
+          "command": "gitcm.compareWithRevision",
+          "group": "2_compare@2",
+          "when": "!listMultiSelection"
+        },
+        {
+          "command": "gitcm.compareWithBranch",
+          "group": "2_compare@3",
+          "when": "!listMultiSelection"
+        },
+        {
+          "command": "gitcm.showHistory",
+          "group": "2_compare@4",
+          "when": "!listMultiSelection"
+        },
+        {
+          "command": "gitcm.rollback",
+          "group": "2_compare@5"
+        },
+        {
+          "command": "gitcm.fetch",
+          "group": "3_remote@1"
+        },
+        {
+          "command": "gitcm.pull",
+          "group": "3_remote@2"
+        },
+        {
+          "command": "gitcm.push",
+          "group": "3_remote@3"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "gitcm.comparison.swap",
+          "when": "view == gitcm.comparison && gitcm.hasComparison",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gitcm.comparison.refresh",
+          "when": "view == gitcm.comparison && gitcm.hasComparison",
+          "group": "navigation@2"
+        },
+        {
+          "command": "gitcm.comparison.clear",
+          "when": "view == gitcm.comparison && gitcm.hasComparison",
+          "group": "navigation@9"
+        },
+        {
+          "command": "gitcm.history.refresh",
+          "when": "view == gitcm.history && gitcm.hasHistory",
+          "group": "navigation@1"
+        },
+        {
+          "command": "gitcm.history.clear",
+          "when": "view == gitcm.history && gitcm.hasHistory",
+          "group": "navigation@9"
+        },
+        {
+          "submenu": "gitcm.rootSubmenu",
+          "when": "view == workbench.explorer.fileView && gitOpenRepositoryCount != 0",
+          "group": "9_git@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "gitcm.change.openFile",
+          "when": "viewItem == gitcm.change",
+          "group": "inline@1"
+        },
+        {
+          "command": "gitcm.change.openDiff",
+          "when": "viewItem == gitcm.change",
+          "group": "1_open@1"
+        },
+        {
+          "command": "gitcm.change.openFile",
+          "when": "viewItem == gitcm.change",
+          "group": "1_open@2"
+        },
+        {
+          "command": "gitcm.change.reveal",
+          "when": "viewItem == gitcm.change",
+          "group": "1_open@3"
+        },
+        {
+          "command": "gitcm.change.copyPath",
+          "when": "viewItem == gitcm.change",
+          "group": "2_copy@1"
+        },
+        {
+          "command": "gitcm.commit.compareWithLocal",
+          "when": "viewItem == gitcm.commit",
+          "group": "inline@1"
+        },
+        {
+          "command": "gitcm.commit.compareWithLocal",
+          "when": "viewItem == gitcm.commit",
+          "group": "1_compare@1"
+        },
+        {
+          "command": "gitcm.commit.copyHash",
+          "when": "viewItem == gitcm.commit",
+          "group": "2_copy@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "gitcm.comparison.refresh",
+          "when": "false"
+        },
+        {
+          "command": "gitcm.comparison.swap",
+          "when": "false"
+        },
+        {
+          "command": "gitcm.comparison.clear",
+          "when": "false"
+        },
+        {
+          "command": "gitcm.history.refresh",
+          "when": "false"
+        },
+        {
+          "command": "gitcm.history.clear",
+          "when": "false"
+        },
+        {
+          "command": "gitcm.change.openDiff",
+          "when": "false"
+        },
+        {
+          "command": "gitcm.change.openFile",
+          "when": "false"
+        },
+        {
+          "command": "gitcm.change.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "gitcm.change.reveal",
+          "when": "false"
+        },
+        {
+          "command": "gitcm.commit.compareWithLocal",
+          "when": "false"
+        },
+        {
+          "command": "gitcm.commit.copyHash",
+          "when": "false"
+        }
+      ],
+      "gitcm.rootSubmenu": [
+        {
+          "command": "gitcm.root.showDiff",
+          "group": "1_compare@1"
+        },
+        {
+          "command": "gitcm.root.compareWithRevision",
+          "group": "1_compare@2"
+        },
+        {
+          "command": "gitcm.root.compareWithBranch",
+          "group": "1_compare@3"
+        },
+        {
+          "command": "gitcm.root.showHistory",
+          "group": "1_compare@4"
+        },
+        {
+          "command": "gitcm.root.fetch",
+          "group": "2_remote@1"
+        },
+        {
+          "command": "gitcm.root.pull",
+          "group": "2_remote@2"
+        },
+        {
+          "command": "gitcm.root.push",
+          "group": "2_remote@3"
+        }
+      ],
+      "scm/title": [
+        {
+          "submenu": "gitcm.rootSubmenu",
+          "when": "scmProvider == git",
+          "group": "9_git@1"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "gitcm",
+          "title": "Git Compare",
+          "icon": "media/git-compare.svg"
+        }
+      ]
+    },
+    "views": {
+      "gitcm": [
+        {
+          "id": "gitcm.comparison",
+          "name": "Comparison"
+        },
+        {
+          "id": "gitcm.history",
+          "name": "History"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "gitcm.comparison",
+        "contents": "Right-click a file or folder in the Explorer and choose Git > Compare with Branch or Tag... to see the differences here."
+      },
+      {
+        "view": "gitcm.history",
+        "contents": "Right-click a file or folder in the Explorer and choose Git > Show History."
+      }
+    ]
+  }
+}
