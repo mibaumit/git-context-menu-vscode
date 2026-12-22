@@ -39,7 +39,7 @@ edit it inside the diff.
 ## Install
 
 ```powershell
-code --install-extension git-compare-context-menu-1.2.1.vsix
+code --install-extension git-compare-context-menu-1.2.2.vsix
 ```
 
 You can also use **Extensions** view > `...` > **Install from VSIX...**.

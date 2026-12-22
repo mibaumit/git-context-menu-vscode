@@ -24,17 +24,45 @@ function revUri(root, rev, rel, label) {
     });
 }
 
-class RevisionContentProvider {
-    /** @param {vscode.Uri} uri */
-    async provideTextDocumentContent(uri) {
-        const q = JSON.parse(uri.query);
-        const buf = await new Repository(q.root).fileContent(q.rev, q.path);
-        if (!buf) return '';
-        if (buf.subarray(0, 8000).includes(0)) return `Binary file (${buf.length} bytes) at ${q.label || q.rev}`;
-        let text = buf.toString('utf8');
-        if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
-        return text;
+/**
+ * Read-only file system serving the raw bytes of a file at a revision. Unlike a text content provider this works
+ * for every editor: text diff, image preview, hex editor, ... (VS Code picks the editor by file name).
+ */
+class RevisionFileSystem {
+    constructor() {
+        this._onDidChangeFile = new vscode.EventEmitter();
+        this.onDidChangeFile = this._onDidChangeFile.event;
+        /** @type {Map<string, Promise<Uint8Array>>} small cache: stat() and readFile() come in pairs */
+        this._cache = new Map();
     }
+
+    /** @param {vscode.Uri} uri */
+    _content(uri) {
+        const key = uri.toString();
+        let p = this._cache.get(key);
+        if (!p) {
+            const q = JSON.parse(uri.query);
+            p = new Repository(q.root).fileContent(q.rev, q.path).then(buf => buf ? new Uint8Array(buf) : new Uint8Array(0));
+            p.catch(() => this._cache.delete(key));
+            this._cache.set(key, p);
+            if (this._cache.size > 50) this._cache.delete(this._cache.keys().next().value);
+        }
+        return p;
+    }
+
+    async stat(uri) {
+        const data = await this._content(uri);
+        return { type: vscode.FileType.File, ctime: 0, mtime: 0, size: data.byteLength, permissions: vscode.FilePermission.Readonly };
+    }
+
+    readFile(uri) { return this._content(uri); }
+
+    watch() { return new vscode.Disposable(() => { }); }
+    readDirectory() { return []; }
+    createDirectory(uri) { throw vscode.FileSystemError.NoPermissions(uri); }
+    writeFile(uri) { throw vscode.FileSystemError.NoPermissions(uri); }
+    delete(uri) { throw vscode.FileSystemError.NoPermissions(uri); }
+    rename(uri) { throw vscode.FileSystemError.NoPermissions(uri); }
 }
 
 /**
@@ -86,6 +114,6 @@ class ChangeDecorationProvider {
 }
 
 module.exports = {
-    REV_SCHEME, NODE_SCHEME, RevisionContentProvider, ChangeDecorationProvider,
+    REV_SCHEME, NODE_SCHEME, RevisionFileSystem, ChangeDecorationProvider,
     openDiff, workingTree, revision, nodeUri,
 };

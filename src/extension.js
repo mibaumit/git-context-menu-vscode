@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const git = require('./git');
 const { Repository, GitError } = git;
-const { REV_SCHEME, RevisionContentProvider, ChangeDecorationProvider, openDiff, workingTree, revision } = require('./diff');
+const { REV_SCHEME, RevisionFileSystem, ChangeDecorationProvider, openDiff, workingTree, revision } = require('./diff');
 const { ComparisonProvider } = require('./comparison');
 const { HistoryProvider } = require('./history');
 
@@ -41,7 +41,7 @@ function activate(context) {
 
     context.subscriptions.push(
         comparisonView, historyView,
-        vscode.workspace.registerTextDocumentContentProvider(REV_SCHEME, new RevisionContentProvider()),
+        vscode.workspace.registerFileSystemProvider(REV_SCHEME, new RevisionFileSystem(), { isReadonly: true, isCaseSensitive: true }),
         vscode.window.registerFileDecorationProvider(new ChangeDecorationProvider()),
     );
 

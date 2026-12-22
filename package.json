@@ -2,7 +2,7 @@
   "name": "git-compare-context-menu",
   "displayName": "Git Compare Context Menu",
   "description": "Git submenu on the right-click menu of files and folders: Compare with Branch or Tag, Compare with Revision, Show History, Show Diff, Rollback, Add, .git/info/exclude, Fetch, Pull, Push.",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "publisher": "local",
   "license": "MIT",
   "icon": "media/icon.png",

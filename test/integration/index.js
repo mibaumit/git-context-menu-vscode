@@ -10,6 +10,23 @@ const sh = (cwd, ...args) => execFileSync('git', args, { cwd, stdio: 'pipe' });
 const w = (root, rel, text) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), text); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+/** Minimal valid PNG of one colour. */
+function makePng(r, g, b, size = 16) {
+    const zlib = require('zlib');
+    const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+    const crc = buf => { let c = 0xffffffff; for (const x of buf) c = crcTable[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+    const chunk = (type, data) => {
+        const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+        const td = Buffer.concat([Buffer.from(type), data]);
+        const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
+        return Buffer.concat([len, td, c]);
+    };
+    const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4); ihdr[8] = 8; ihdr[9] = 2;
+    const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: size }, () => [r, g, b]).flat())]);
+    const raw = Buffer.concat(Array.from({ length: size }, () => row));
+    return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
 async function run() {
     const results = [];
     const step = async (name, fn) => {
@@ -21,8 +38,10 @@ async function run() {
     sh(root, 'init', '-q', '-b', 'main'); sh(root, 'config', 'user.email', 't@t'); sh(root, 'config', 'user.name', 'Tester');
     w(root, 'docs/dev/a.md', 'line1\nline2\n');
     w(root, 'docs/dev/old.md', Array.from({ length: 40 }, (_, i) => 'content ' + i).join('\n') + '\n');
+    w(root, 'assets/logo.png', makePng(220, 40, 40));
     sh(root, 'add', '-A'); sh(root, 'commit', '-q', '-m', 'first');
     sh(root, 'checkout', '-q', '-b', 'feature');
+    w(root, 'assets/logo.png', makePng(40, 90, 220));
     fs.mkdirSync(path.join(root, 'docs/moved'), { recursive: true });
     sh(root, 'mv', 'docs/dev/old.md', 'docs/moved/old.md');
     w(root, 'docs/dev/a.md', 'line1\nchanged\n');
@@ -120,7 +139,7 @@ async function run() {
         assert.deepStrictEqual(files, ['docs/dev/a.md']);
         const repo = api.comparison.state.repo;
         const vsMain = await repo.changesAgainstWorkingTree('main', '');
-        assert.strictEqual(vsMain.length, 2, 'root vs main: ' + vsMain.map(c => c.path).join(','));
+        assert.strictEqual(vsMain.length, 3, 'root vs main: ' + vsMain.map(c => c.path).join(','));
         await vscode.commands.executeCommand('gitcm.showHistory', vscode.Uri.file(root));
         assert.strictEqual((await api.history.getChildren()).length, 2);
     });
@@ -136,6 +155,34 @@ async function run() {
         assert.strictEqual(api.comparison.view.description, path.basename(root));
         await vscode.commands.executeCommand('gitcm.root.showHistory', { rootUri: vscode.Uri.file(root) });
         assert.strictEqual(api.history.view.description, path.basename(root));
+    });
+
+    await step('image diff: old version served as real image bytes', async () => {
+        const { Repository } = require(path.join(ext.extensionPath, 'src', 'git.js'));
+        const repo = Repository.forPath(root);
+        await api.comparison.show({
+            repo, left: { rev: 'main', label: 'main' }, right: { rev: null, label: 'Local' }, scope: 'assets',
+            load: () => repo.changesAgainstWorkingTree('main', 'assets'),
+        });
+        const node = api.comparison.getChildren()[0].children[0];
+        assert.strictEqual(node.change.path, 'assets/logo.png');
+        await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+        await vscode.commands.executeCommand('gitcm.change.openDiff', node, false);
+        await sleep(1500);
+        const tab = vscode.window.tabGroups.activeTabGroup.activeTab;
+        assert.ok(tab, 'no tab opened');
+        const input = tab.input;
+        const kind = input ? input.constructor.name + (input.viewType ? ':' + input.viewType : '') : 'none';
+        results.push(`INFO image diff tab: label="${tab.label}" input=${kind}`);
+        // a text diff here would mean the image is shown as text; VS Code reports its image diff with no tab input
+        assert.ok(!(input instanceof vscode.TabInputTextDiff), 'image opened as a text diff');
+        const leftUri = vscode.Uri.file(path.join(root, 'assets', 'logo.png')).with({
+            scheme: 'gitcm-rev', query: JSON.stringify({ root: repo.root, rev: 'main', path: 'assets/logo.png', label: 'main' }),
+        });
+        const left = await vscode.workspace.fs.readFile(leftUri);
+        assert.deepStrictEqual([...left.slice(0, 4)], [0x89, 0x50, 0x4e, 0x47], 'left side is not a PNG');
+        assert.ok(Buffer.from(left).equals(makePng(220, 40, 40)), 'left side is not the main version');
+        assert.ok(String(tab.label).includes('logo.png'));
     });
 
     await step('Add and .git/info/exclude', async () => {
