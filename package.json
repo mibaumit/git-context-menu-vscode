@@ -1,8 +1,8 @@
 {
-  "name": "git-context-menu",
-  "displayName": "Git Context Menu",
+  "name": "git-compare-context-menu",
+  "displayName": "Git Compare Context Menu",
   "description": "Git submenu on the right-click menu of files and folders: Compare with Branch or Tag, Compare with Revision, Show History, Show Diff, Rollback, Add, .git/info/exclude, Fetch, Pull, Push.",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "publisher": "local",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -32,102 +32,102 @@
       {
         "command": "gitcm.add",
         "title": "Add",
-        "category": "Git Context Menu",
+        "category": "Git Compare Context Menu",
         "icon": "$(add)"
       },
       {
         "command": "gitcm.exclude",
         "title": ".git/info/exclude",
-        "category": "Git Context Menu"
+        "category": "Git Compare Context Menu"
       },
       {
         "command": "gitcm.showDiff",
         "title": "Show Diff",
-        "category": "Git Context Menu",
+        "category": "Git Compare Context Menu",
         "icon": "$(diff)"
       },
       {
         "command": "gitcm.compareWithRevision",
         "title": "Compare with Revision...",
-        "category": "Git Context Menu",
+        "category": "Git Compare Context Menu",
         "icon": "$(git-commit)"
       },
       {
         "command": "gitcm.compareWithBranch",
         "title": "Compare with Branch or Tag...",
-        "category": "Git Context Menu",
+        "category": "Git Compare Context Menu",
         "icon": "$(git-compare)"
       },
       {
         "command": "gitcm.showHistory",
         "title": "Show History",
-        "category": "Git Context Menu",
+        "category": "Git Compare Context Menu",
         "icon": "$(history)"
       },
       {
         "command": "gitcm.rollback",
         "title": "Rollback...",
-        "category": "Git Context Menu",
+        "category": "Git Compare Context Menu",
         "icon": "$(discard)"
       },
       {
         "command": "gitcm.fetch",
         "title": "Fetch",
-        "category": "Git Context Menu",
+        "category": "Git Compare Context Menu",
         "icon": "$(repo-fetch)"
       },
       {
         "command": "gitcm.pull",
         "title": "Pull",
-        "category": "Git Context Menu",
+        "category": "Git Compare Context Menu",
         "icon": "$(repo-pull)"
       },
       {
         "command": "gitcm.push",
         "title": "Push",
-        "category": "Git Context Menu",
+        "category": "Git Compare Context Menu",
         "icon": "$(repo-push)"
       },
       {
         "command": "gitcm.root.showDiff",
         "title": "Show Diff",
-        "category": "Git Context Menu (Project Root)",
+        "category": "Git Compare Context Menu (Project Root)",
         "icon": "$(diff)"
       },
       {
         "command": "gitcm.root.compareWithRevision",
         "title": "Compare with Revision...",
-        "category": "Git Context Menu (Project Root)",
+        "category": "Git Compare Context Menu (Project Root)",
         "icon": "$(git-commit)"
       },
       {
         "command": "gitcm.root.compareWithBranch",
         "title": "Compare with Branch or Tag...",
-        "category": "Git Context Menu (Project Root)",
+        "category": "Git Compare Context Menu (Project Root)",
         "icon": "$(git-compare)"
       },
       {
         "command": "gitcm.root.showHistory",
         "title": "Show History",
-        "category": "Git Context Menu (Project Root)",
+        "category": "Git Compare Context Menu (Project Root)",
         "icon": "$(history)"
       },
       {
         "command": "gitcm.root.fetch",
         "title": "Fetch",
-        "category": "Git Context Menu (Project Root)",
+        "category": "Git Compare Context Menu (Project Root)",
         "icon": "$(repo-fetch)"
       },
       {
         "command": "gitcm.root.pull",
         "title": "Pull",
-        "category": "Git Context Menu (Project Root)",
+        "category": "Git Compare Context Menu (Project Root)",
         "icon": "$(repo-pull)"
       },
       {
         "command": "gitcm.root.push",
         "title": "Push",
-        "category": "Git Context Menu (Project Root)",
+        "category": "Git Compare Context Menu (Project Root)",
         "icon": "$(repo-push)"
       },
       {

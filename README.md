@@ -1,4 +1,4 @@
-# Git Context Menu for VS Code
+# Git Compare Context Menu for VS Code
 
 A **Git** submenu for the right-click menu of files and folders in the Explorer, the editor and
 editor tabs.
@@ -12,13 +12,13 @@ editor tabs.
 | **Compare with Branch or Tag...** | Pick a local/remote branch or tag (or type any revision, e.g. `HEAD~3`) and compare with Local |
 | **Show History** | Commits for the file or folder in the *History* view; expand a commit to see and diff its files |
 | **Rollback...** | Restores the HEAD version (staged and unstaged), after a confirmation |
-| **Fetch / Pull / Push** | With progress; output in *Output > Git Context Menu*. Push sets the upstream if missing |
+| **Fetch / Pull / Push** | With progress; output in *Output > Git Compare Context Menu*. Push sets the upstream if missing |
 
 ## Project root
 
 In a single-folder workspace the root folder has no node to right-click, so the root has its own submenu,
 **Git: Project Root**. Open it from the Explorer's `...` menu, from the Source Control view's `...` menu, or with
-*Git Context Menu (Project Root)* commands in the Command Palette. It offers Show Diff, Compare with Revision,
+*Git Compare Context Menu (Project Root)* commands in the Command Palette. It offers Show Diff, Compare with Revision,
 Compare with Branch or Tag, Show History, Fetch, Pull and Push for the whole repository. If several
 repositories are open, it asks which one.
 
@@ -39,7 +39,7 @@ edit it inside the diff.
 ## Install
 
 ```powershell
-code --install-extension git-context-menu-1.1.1.vsix
+code --install-extension git-compare-context-menu-1.2.0.vsix
 ```
 
 You can also use **Extensions** view > `...` > **Install from VSIX...**.

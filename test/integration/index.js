@@ -28,7 +28,7 @@ async function run() {
     w(root, 'docs/dev/a.md', 'line1\nchanged\n');
     sh(root, 'commit', '-q', '-am', 'second');
 
-    const ext = vscode.extensions.all.find(e => e.packageJSON.name === 'git-context-menu');
+    const ext = vscode.extensions.all.find(e => e.packageJSON.name === 'git-compare-context-menu');
     let api;
     await step('extension activates', async () => {
         assert.ok(ext, 'extension not found');

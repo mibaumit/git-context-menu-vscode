@@ -14,7 +14,7 @@ let output;
 
 /** @param {vscode.ExtensionContext} context */
 function activate(context) {
-    output = vscode.window.createOutputChannel('Git Context Menu');
+    output = vscode.window.createOutputChannel('Git Compare Context Menu');
     context.subscriptions.push(output);
 
     // Use the same git executable as VS Code's built-in Git extension
